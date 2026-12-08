@@ -27,13 +27,13 @@ class UpdateUserRequest extends FormRequest
             'email' => [
                 'required',
                 'string',
-                'email',
+                'email:rfc,dns',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($userId),
             ],
             //пароль необязателен: пустая строка/null — «не менять»
             'password' => ['nullable', 'string', 'confirmed', Password::min(8)],
-            'role' => ['required', 'string', 'in:student,teacher,admin'],
+
         ];
     }
 
@@ -43,7 +43,7 @@ class UpdateUserRequest extends FormRequest
             'name' => 'имя',
             'email' => 'электронная почта',
             'password' => 'пароль',
-            'role' => 'роль',
+
         ];
     }
 }

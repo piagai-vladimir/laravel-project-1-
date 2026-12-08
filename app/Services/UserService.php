@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
@@ -17,12 +18,21 @@ class UserService
      */
     private const STUDENT_ROLE = 'student';
 
+    public function store(array $data): User
+    {
+        //обязательно хеширую пароль
+        $data['password'] = Hash::make($data['password']);
+
+        return User::create($data);
+    }
+
     /**список студентов с пагинацией.*/
     public function getAllPaginated(int $perPage = 15): LengthAwarePaginator
     {
-        return User::query()
-            ->where('role', self::STUDENT_ROLE) // или ->where('is_student', true)
-            ->paginate($perPage);
+        return User::query()->paginate($perPage);
+        //return User::query()
+            //->where('role', self::STUDENT_ROLE) // или ->where('is_student', true)
+            //->paginate($perPage);
     }
 
     /**альтернативное имя метода по ТЗ.*/
@@ -45,6 +55,14 @@ class UserService
     public function update(User|int $user, array $data): User
     {
         $model = $user instanceof User ? $user : $this->getById($user);
+
+        //если пароль передан и он не пустой — хешируем его
+        if (isset($data['password']) && !empty($data['password'])) {
+            $data['password'] = \Illuminate\Support\Facades\Hash::make($data['password']);
+        } else {
+            //если пароль пустой, удаляем его из массива, чтобы не обнулить старый
+            unset($data['password']);
+        }
 
         $model->fill($data);
         $model->save();

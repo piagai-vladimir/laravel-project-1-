@@ -1,60 +1,59 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            margin: 40px;
-        }
-        form {
-            width: 300px;
-        }
-        label {
-            display: block;
-            margin-bottom: 10px;
-            font-size: 14px;
-        }
-        input {
-            width: 100%;
-            padding: 5px;
-            margin-top: 5px;
-            box-sizing: border-box;
-        }
-        button {
-            padding: 5px 15px;
-            margin-top: 10px;
-        }
-    </style>
+    <title>Добавить студента</title>
 </head>
 <body>
-    <form action="">
-        <label>Имя
-            <input type="text" placeholder="Ivan">
-        </label>
+<h1>Добавление студента</h1>
 
-        <label>Фамилия
-            <input type="text" placeholder="Ivanov">
-        </label>
+@if ($errors->any())
+    <div style="color: red;">
+        <ul>@foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach</ul>
+    </div>
+@endif
 
-        <label>Email
-            <input type="email" placeholder="email@mail.com">
+<form action="{{ route('students.store') }}" method="POST">
+    @csrf
+    <p>
+        <label>Фамилия:</label><br>
+        <input type="text" name="last_name" value="{{ old('last_name') }}" required>
+    </p>
+    <p>
+        <label>Имя:</label><br>
+        <input type="text" name="first_name" value="{{ old('first_name') }}" required>
+    </p>
+    <p>
+        <label>Отчество:</label><br>
+        <input type="text" name="middle_name" value="{{ old('middle_name') }}">
+    </p>
+    <p>
+        <label>Email:</label><br>
+        <input type="email" name="email" value="{{ old('email') }}" required>
+    </p>
+    <p>
+        <label>Дата рождения:</label><br>
+        <input type="date" name="birth_date" value="{{ old('birth_date') }}">
+    </p>
+    <p>
+        <label>
+            <input type="checkbox" name="is_active" value="1" checked> Активен
         </label>
-
-        <label>Phone
-            <input type="tel">
-        </label>
-
-        <label>Дата рождения
-            <input type="date">
-        </label>
-
-        <button type="submit">Добавить студента</button>
-        <button type="reset">Заполнить заново</button>
-    </form>
+    </p>
+    <p>
+        <label>Группа:</label><br>
+        <select name="group_id" required>
+            <option value="">-- Выберите группу --</option>
+            @foreach ($groups as $group)
+                <option value="{{ $group->id }}" {{ old('group_id') == $group->id ? 'selected' : '' }}>
+                    {{ $group->name }}
+                </option>
+            @endforeach
+        </select>
+    @error('group_id') <div style="color:red;">{{ $message }}</div> @enderror
+    </p>
+    <button type="submit">Сохранить</button>
+    <a href="{{ route('students.index') }}">Отмена</a>
+</form>
 </body>
 </html>

@@ -17,21 +17,20 @@ class UserController extends Controller
     ) {
     }
 
-    /**Список пользователей*/
+    /**список пользователей*/
     public function index(): View
     {
         $users = $this->userService->getAllPaginated(15);
-
         return view('users.index', compact('users'));
     }
 
-    /**Форма создания пользователя*/
+    /**форма создания пользователя*/
     public function create(): View
     {
         return view('users.create');
     }
 
-    /**Сохранение нового пользователя*/
+    /**сохранение нового пользователя*/
     public function store(StoreUserRequest $request): RedirectResponse
     {
         $this->userService->store($request->validated());
@@ -41,7 +40,7 @@ class UserController extends Controller
             ->with('status', 'Пользователь успешно создан.');
     }
 
-    /**Просмотр одного пользователя*/
+    /**просмотр одного пользователя*/
     public function show(int $user): View
     {
         $user = $this->userService->getById($user);
@@ -49,7 +48,7 @@ class UserController extends Controller
         return view('users.show', compact('user'));
     }
 
-    /**Форма редактирования пользователя*/
+    /**форма редактирования пользователя*/
     public function edit(int $user): View
     {
         $user = $this->userService->getById($user);
@@ -57,7 +56,7 @@ class UserController extends Controller
         return view('users.edit', compact('user'));
     }
 
-    /**Обновление пользователя*/
+    /**обновление пользователя*/
     public function update(UpdateUserRequest $request, int $user): RedirectResponse
     {
         $this->userService->update($user, $request->validated());
@@ -67,7 +66,7 @@ class UserController extends Controller
             ->with('status', 'Пользователь успешно обновлён.');
     }
 
-    /**Удаление пользователя*/
+    /**удаление пользователя*/
     public function destroy(int $user): RedirectResponse
     {
         $this->userService->delete($user);
